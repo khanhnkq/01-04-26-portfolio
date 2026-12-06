@@ -98,6 +98,26 @@ const BookUI = () => {
               ))}
             </motion.h2>
 
+            {/* Highlights */}
+            {project.highlights && project.highlights.length > 0 && (
+              <motion.div
+                className={`flex flex-wrap gap-1.5 mb-4 ${!isEven && "justify-end"}`}
+                variants={{
+                  hidden: { opacity: 0, y: 12 },
+                  visible: { opacity: 1, y: 0, transition: { duration: 0.35 } }
+                }}
+              >
+                {project.highlights.map((item) => (
+                  <span
+                    key={item}
+                    className="border border-brand-blue bg-brand-yellow/80 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-brand-blue"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </motion.div>
+            )}
+
             {/* Description */}
             <motion.p
               className={`font-sans text-lg md:text-xl text-brand-blue/80 font-medium leading-relaxed mb-8 ${!isEven && "text-right"}`}
@@ -131,29 +151,56 @@ const BookUI = () => {
               ))}
             </motion.div>
 
-            {/* Button */}
-            {project.demo && (
-              <motion.a
-                href={project.demo}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`group relative inline-flex items-center justify-center w-fit ${!isEven && "self-end"}`}
-                variants={{
-                  hidden: { opacity: 0, y: 30, scale: 0.9 },
-                  visible: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 400, damping: 20 } }
-                }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <div className="absolute inset-0 bg-brand-blue translate-y-1 translate-x-1" />
-                <div className="relative border-2 border-brand-blue bg-brand-yellow px-8 py-4 font-mono font-black text-brand-blue uppercase tracking-widest flex items-center gap-3">
-                  <span>View Project</span>
-                  <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                  </svg>
-                </div>
-              </motion.a>
-            )}
+            {/* Button & Secondary Links */}
+            <div className={`flex flex-wrap items-center gap-3 ${!isEven && "justify-end"}`}>
+              {project.demo && (
+                <motion.a
+                  href={project.demo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative inline-flex items-center justify-center w-fit"
+                  variants={{
+                    hidden: { opacity: 0, y: 30, scale: 0.9 },
+                    visible: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 400, damping: 20 } }
+                  }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <div className="absolute inset-0 bg-brand-blue translate-y-1 translate-x-1" />
+                  <div className="relative border-2 border-brand-blue bg-brand-yellow px-7 py-3.5 font-mono font-black text-sm text-brand-blue uppercase tracking-widest flex items-center gap-3">
+                    <span>
+                      {project.demo.includes("chromewebstore.google.com")
+                        ? "Chrome Web Store"
+                        : "View Project"}
+                    </span>
+                    <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="square" strokeLinejoin="miter" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                  </div>
+                </motion.a>
+              )}
+
+              {project.links?.filter((link) => link.url !== project.demo).map((link) =>
+                link.private ? (
+                  <span
+                    key={link.label}
+                    className="border-2 border-brand-blue/40 bg-brand-white/80 px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-wider text-brand-blue/65"
+                  >
+                    {link.label}
+                  </span>
+                ) : (
+                  <a
+                    key={link.label}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border-2 border-brand-blue bg-brand-white px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-wider text-brand-blue transition-transform hover:-translate-y-0.5"
+                  >
+                    {link.label} ↗
+                  </a>
+                )
+              )}
+            </div>
           </motion.div>
         ) : (
           <motion.div
@@ -276,7 +323,7 @@ export default function BookSection() {
       {/* Decorative Index Background */}
       {project && (
         <div className={`absolute top-10 ${isEven ? 'left-10 md:left-20' : 'right-10 md:right-20'} md:top-20 text-[10rem] md:text-[20rem] font-black font-sans text-brand-blue/5 leading-none pointer-events-none select-none z-0 transition-all duration-500`}>
-          0{page}
+          {String(page).padStart(2, "0")}
         </div>
       )}
 

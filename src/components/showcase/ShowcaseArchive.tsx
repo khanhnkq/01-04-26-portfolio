@@ -34,9 +34,23 @@ function ArrowIcon() {
   );
 }
 
+function formatDuration(seconds: number) {
+  if (!Number.isFinite(seconds) || seconds < 0) {
+    return "0:00";
+  }
+
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
 function ProjectVideo({ project }: { project: ProjectType }) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
 
   const togglePlayback = async () => {
     const video = videoRef.current;
@@ -57,46 +71,141 @@ function ProjectVideo({ project }: { project: ProjectType }) {
     video.pause();
   };
 
+  const toggleMute = () => {
+    const video = videoRef.current;
+
+    if (!video) {
+      return;
+    }
+
+    video.muted = !video.muted;
+    setIsMuted(video.muted);
+  };
+
+  const toggleFullscreen = async () => {
+    const container = containerRef.current;
+    const video = videoRef.current;
+
+    if (!container || !video) {
+      return;
+    }
+
+    if (document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => undefined);
+      return;
+    }
+
+    if (container.requestFullscreen) {
+      await container.requestFullscreen().catch(() => undefined);
+    } else if (video.requestFullscreen) {
+      await video.requestFullscreen().catch(() => undefined);
+    }
+  };
+
+  const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+
   return (
-    <div className="group/video absolute inset-0 bg-brand-blue">
+    <div
+      className="group/video absolute inset-0 bg-brand-blue"
+      ref={containerRef}>
       <video
         aria-label={`${project.title} demo video`}
         className="h-full w-full object-cover"
         onEnded={() => setIsPlaying(false)}
+        onLoadedMetadata={(event) =>
+          setDuration(event.currentTarget.duration || 0)
+        }
         onPause={() => setIsPlaying(false)}
         onPlay={() => setIsPlaying(true)}
+        onTimeUpdate={(event) => {
+          setCurrentTime(event.currentTarget.currentTime);
+          if (!duration && event.currentTarget.duration) {
+            setDuration(event.currentTarget.duration);
+          }
+        }}
         playsInline
         poster={project.videoPoster}
         preload="metadata"
         ref={videoRef}
         src={project.video}
       />
-      <button
-        aria-label={`${isPlaying ? "Pause" : "Play"} ${project.title} video`}
-        aria-pressed={isPlaying}
-        className={`absolute z-10 inline-flex items-center gap-3 border-2 border-brand-blue bg-brand-yellow font-mono text-xs font-black uppercase tracking-widest text-brand-blue shadow-[5px_5px_0_#238CFF] transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-yellow ${
-          isPlaying
-            ? "bottom-4 left-4 px-4 py-3 opacity-90 hover:opacity-100"
-            : "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-6 py-4 hover:-translate-y-[calc(50%+4px)]"
-        }`}
-        onClick={togglePlayback}
-        type="button">
-        <span
-          aria-hidden="true"
-          className={`grid h-8 w-8 place-items-center border-2 border-brand-blue bg-paper ${
-            isPlaying ? "gap-1" : "pl-0.5"
-          }`}>
-          {isPlaying ? (
-            <span className="flex gap-1">
-              <span className="h-3.5 w-1 bg-brand-blue" />
-              <span className="h-3.5 w-1 bg-brand-blue" />
-            </span>
-          ) : (
-            <span className="h-0 w-0 border-y-[7px] border-l-[11px] border-y-transparent border-l-brand-blue" />
-          )}
+
+      {!isPlaying && (
+        <span className="pointer-events-none absolute left-4 top-4 z-10 border-2 border-brand-blue bg-brand-yellow px-2.5 py-1 font-mono text-[10px] font-black uppercase tracking-[0.14em] text-brand-blue shadow-[3px_3px_0_#238CFF]">
+          Motion demo
         </span>
-        {isPlaying ? "Pause" : "Play"}
-      </button>
+      )}
+
+      {!isPlaying ? (
+        <button
+          aria-label={`Play ${project.title} video`}
+          aria-pressed={false}
+          className="absolute left-1/2 top-1/2 z-10 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 border-2 border-brand-blue bg-brand-yellow px-6 py-4 font-mono text-xs font-black uppercase tracking-widest text-brand-blue shadow-[5px_5px_0_#238CFF] transition-all hover:-translate-y-[calc(50%+4px)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-yellow"
+          onClick={togglePlayback}
+          type="button">
+          <span
+            aria-hidden="true"
+            className="grid h-8 w-8 place-items-center border-2 border-brand-blue bg-paper pl-0.5">
+            <span className="h-0 w-0 border-y-[7px] border-l-[11px] border-y-transparent border-l-brand-blue" />
+          </span>
+          Play
+        </button>
+      ) : (
+        <div className="absolute inset-x-3 bottom-3 z-10 flex items-center gap-2.5 border-2 border-brand-blue bg-paper/95 px-3 py-2 font-mono text-[11px] font-bold text-brand-blue shadow-[4px_4px_0_#238CFF]">
+          <button
+            aria-label={`Pause ${project.title} video`}
+            aria-pressed={true}
+            className="grid h-7 w-7 shrink-0 place-items-center border-2 border-brand-blue bg-brand-yellow text-brand-blue transition-colors hover:bg-brand-blue hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+            onClick={togglePlayback}
+            type="button">
+            <span className="flex gap-0.5">
+              <span className="h-3 w-1 bg-current" />
+              <span className="h-3 w-1 bg-current" />
+            </span>
+          </button>
+
+          <input
+            aria-label={`Seek ${project.title} video`}
+            className="h-2 min-w-0 flex-1 cursor-pointer accent-brand-blue"
+            max={duration || 100}
+            min={0}
+            onChange={(event) => {
+              const nextTime = Number(event.target.value);
+              if (videoRef.current && Number.isFinite(nextTime)) {
+                videoRef.current.currentTime = nextTime;
+                setCurrentTime(nextTime);
+              }
+            }}
+            step={0.1}
+            style={{
+              background: `linear-gradient(to right, #238CFF ${progress}%, rgba(35,140,255,0.2) ${progress}%)`,
+            }}
+            type="range"
+            value={currentTime}
+          />
+
+          <span className="shrink-0 tabular-nums text-[10px]">
+            {formatDuration(currentTime)} / {formatDuration(duration)}
+          </span>
+
+          <button
+            aria-label={`${isMuted ? "Unmute" : "Mute"} ${project.title} video`}
+            aria-pressed={isMuted}
+            className="shrink-0 border border-brand-blue bg-brand-white px-2 py-1 text-[10px] font-black uppercase tracking-wider hover:bg-brand-yellow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+            onClick={toggleMute}
+            type="button">
+            {isMuted ? "Muted" : "Sound"}
+          </button>
+
+          <button
+            aria-label={`Toggle fullscreen for ${project.title} video`}
+            className="shrink-0 border border-brand-blue bg-brand-white px-2 py-1 text-[10px] font-black uppercase tracking-wider hover:bg-brand-yellow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue"
+            onClick={toggleFullscreen}
+            type="button">
+            Full
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -196,18 +305,39 @@ function ProjectRow({
             <span className={styles.indexNumber}>
               {String(project.id).padStart(2, "0")}
             </span>
-            <p className="mt-6 font-mono text-xs font-bold uppercase tracking-[0.2em] text-brand-blue/65">
+            <p className="mt-4 font-mono text-xs font-bold uppercase tracking-[0.2em] text-brand-blue/65">
               {project.category}
             </p>
-            <h2 className="mt-2 text-4xl font-bold uppercase leading-none tracking-[-0.055em] sm:text-5xl lg:text-6xl">
+            <h2 className="mt-1.5 text-4xl font-bold uppercase leading-none tracking-[-0.055em] sm:text-5xl lg:text-6xl">
               {project.title}
             </h2>
+            {project.subtitle && (
+              <p className="mt-2 font-mono text-xs font-bold uppercase tracking-wider text-brand-blue/75">
+                {project.subtitle}
+              </p>
+            )}
+            <p className="mt-3 line-clamp-3 font-sans text-sm font-medium leading-relaxed text-brand-blue/80 sm:text-base">
+              {project.description}
+            </p>
+            {project.highlights && project.highlights.length > 0 && (
+              <ul
+                aria-label={`${project.title} highlights`}
+                className="mt-3 flex flex-wrap gap-1.5">
+                {project.highlights.map((item) => (
+                  <li
+                    className="border border-brand-blue bg-brand-yellow px-2 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-brand-blue"
+                    key={item}>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
-          <div className="mt-8 flex items-end justify-between gap-5">
+          <div className="mt-6 flex flex-col gap-4">
             <ul
               aria-label={`${project.title} technologies`}
-              className="flex flex-wrap gap-2">
+              className="flex flex-wrap gap-1.5">
               {project.tags.map((tag) => (
                 <li
                   className="border border-brand-blue bg-brand-white px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider sm:text-xs"
@@ -216,21 +346,59 @@ function ProjectRow({
                 </li>
               ))}
             </ul>
-            {project.demo && (
-              <a
-                aria-label={
-                  project.demo.includes("github.com")
-                    ? `View ${project.title} repository on GitHub`
-                    : `Open live ${project.title} project`
-                }
-                className={`${styles.repositoryLink} shrink-0`}
-                href={project.demo}
-                rel="noreferrer"
-                target="_blank">
-                <span className={styles.arrowBox}>
-                  <ArrowIcon />
-                </span>
-              </a>
+
+            {project.links && project.links.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {project.links.map((link) => {
+                  const isPrimary =
+                    link.kind === "live" || link.kind === "store";
+
+                  if (link.private) {
+                    return (
+                      <span
+                        className="inline-flex items-center gap-1.5 border-2 border-brand-blue/40 bg-brand-white/75 px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-wider text-brand-blue/65"
+                        key={link.label}>
+                        {link.label}
+                      </span>
+                    );
+                  }
+
+                  return (
+                    <a
+                      className={`inline-flex items-center gap-1.5 border-2 border-brand-blue px-3.5 py-2 font-mono text-[11px] font-black uppercase tracking-wider transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-blue ${
+                        isPrimary
+                          ? "bg-brand-yellow text-brand-blue shadow-[3px_3px_0_#238CFF]"
+                          : "bg-brand-white text-brand-blue"
+                      }`}
+                      href={link.url}
+                      key={link.label}
+                      rel="noreferrer"
+                      target="_blank">
+                      {link.label}
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  );
+                })}
+              </div>
+            ) : (
+              project.demo && (
+                <div className="flex justify-end">
+                  <a
+                    aria-label={
+                      project.demo.includes("github.com")
+                        ? `View ${project.title} repository on GitHub`
+                        : `Open live ${project.title} project`
+                    }
+                    className={`${styles.repositoryLink} shrink-0`}
+                    href={project.demo}
+                    rel="noreferrer"
+                    target="_blank">
+                    <span className={styles.arrowBox}>
+                      <ArrowIcon />
+                    </span>
+                  </a>
+                </div>
+              )
             )}
           </div>
         </motion.div>

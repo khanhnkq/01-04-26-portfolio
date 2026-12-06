@@ -23,7 +23,7 @@ export default function ProjectSection({ project, index }: ProjectSectionProps) 
       
       {/* Decorative Index Background */}
       <div className={`absolute top-10 ${isEven ? 'left-10 md:left-20' : 'right-10 md:right-20'} md:top-20 text-[10rem] md:text-[20rem] font-black font-sans text-brand-blue/5 leading-none pointer-events-none select-none z-0`}>
-        0{index + 1}
+        {String(index + 1).padStart(2, "0")}
       </div>
 
       {/* Dot Grid Pattern */}
