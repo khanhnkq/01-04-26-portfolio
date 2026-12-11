@@ -12,7 +12,7 @@ const montserratAlt = Montserrat_Alternates({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://khanhnkq.quizken.com"),
+  metadataBase: new URL("https://khanhnkq.cv"),
   title: {
     default: "Khanh Nguyen Kim | Fullstack Developer",
     template: "%s | Khanh Nguyen Kim",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     "Portfolio",
     "Web Development Vietnam",
   ],
-  authors: [{ name: "Khanh Nguyen Kim", url: "https://khanhnkq.quizken.com" }],
+  authors: [{ name: "Khanh Nguyen Kim", url: "https://khanhnkq.cv" }],
   creator: "Khanh Nguyen Kim",
   publisher: "Khanh Nguyen Kim",
   alternates: {
@@ -67,12 +67,12 @@ export const metadata: Metadata = {
     description:
       "I'm a fullstack developer focused on designing scalable architectures and seamless user experiences with Java, Spring Boot, React, and Next.js.",
     type: "website",
-    url: "https://khanhnkq.quizken.com/",
+    url: "https://khanhnkq.cv/",
     siteName: "Khanh Nguyen Kim Portfolio",
     locale: "en_US",
     images: [
       {
-        url: "https://khanhnkq.quizken.com/avatar.svg",
+        url: "https://khanhnkq.cv/avatar.svg",
         width: 1200,
         height: 630,
         alt: "Khanh Nguyen Kim - Fullstack Developer Portfolio",
@@ -85,7 +85,7 @@ export const metadata: Metadata = {
     description:
       "I'm a fullstack developer focused on designing scalable architectures and seamless user experiences with Java, Spring Boot, React, and Next.js.",
     creator: "@khanhnkq",
-    images: ["https://khanhnkq.quizken.com/avatar.svg"],
+    images: ["https://khanhnkq.cv/avatar.svg"],
   },
 };
 
@@ -94,11 +94,11 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Person",
-      "@id": "https://khanhnkq.quizken.com/#person",
+      "@id": "https://khanhnkq.cv/#person",
       name: "Khanh Nguyen Kim",
       alternateName: ["khanhnkq", "Nguyen Kim Quoc Khanh"],
-      url: "https://khanhnkq.quizken.com",
-      image: "https://khanhnkq.quizken.com/avatar.svg",
+      url: "https://khanhnkq.cv",
+      image: "https://khanhnkq.cv/avatar.svg",
       jobTitle: "Fullstack Developer",
       description:
         "Fullstack developer focused on designing scalable architectures and seamless user experiences with Java, Spring Boot, React, and Next.js.",
@@ -123,13 +123,13 @@ const jsonLd = {
     },
     {
       "@type": "WebSite",
-      "@id": "https://khanhnkq.quizken.com/#website",
-      url: "https://khanhnkq.quizken.com",
+      "@id": "https://khanhnkq.cv/#website",
+      url: "https://khanhnkq.cv",
       name: "Khanh Nguyen Kim | Fullstack Developer Portfolio",
       description:
         "Portfolio of Khanh Nguyen Kim showcasing fullstack development projects, interactive 3D experiences, and software engineering work.",
       publisher: {
-        "@id": "https://khanhnkq.quizken.com/#person",
+        "@id": "https://khanhnkq.cv/#person",
       },
       inLanguage: ["en", "vi"],
     },

@@ -11,12 +11,12 @@ export const metadata: Metadata = {
     title: "Buy Me a Coffee | Khanh Nguyen Kim",
     description:
       "Support Khanh Nguyen Kim's creative work, open-source projects, and fullstack engineering journey.",
-    url: "https://khanhnkq.quizken.com/buy-me-a-coffee",
+    url: "https://khanhnkq.cv/buy-me-a-coffee",
     siteName: "Khanh Nguyen Kim Portfolio",
     type: "website",
     images: [
       {
-        url: "https://khanhnkq.quizken.com/avatar.svg",
+        url: "https://khanhnkq.cv/avatar.svg",
         width: 1200,
         height: 630,
         alt: "Support Khanh Nguyen Kim - Buy Me a Coffee",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     title: "Buy Me a Coffee | Khanh Nguyen Kim",
     description:
       "Support Khanh Nguyen Kim's creative work, open-source projects, and fullstack engineering journey.",
-    images: ["https://khanhnkq.quizken.com/avatar.svg"],
+    images: ["https://khanhnkq.cv/avatar.svg"],
   },
 };
 

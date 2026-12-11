@@ -12,12 +12,12 @@ export const metadata: Metadata = {
     title: "Project Archive | Khanh Nguyen Kim",
     description:
       "A complete archive of web, mobile, full-stack, and product work by Khanh Nguyen Kim.",
-    url: "https://khanhnkq.quizken.com/showcase",
+    url: "https://khanhnkq.cv/showcase",
     siteName: "Khanh Nguyen Kim Portfolio",
     type: "website",
     images: [
       {
-        url: "https://khanhnkq.quizken.com/avatar.svg",
+        url: "https://khanhnkq.cv/avatar.svg",
         width: 1200,
         height: 630,
         alt: "Project Archive - Khanh Nguyen Kim",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     title: "Project Archive | Khanh Nguyen Kim",
     description:
       "A complete archive of web, mobile, full-stack, and product work by Khanh Nguyen Kim.",
-    images: ["https://khanhnkq.quizken.com/avatar.svg"],
+    images: ["https://khanhnkq.cv/avatar.svg"],
   },
 };
 

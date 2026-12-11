@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/"],
       },
     ],
-    sitemap: "https://khanhnkq.quizken.com/sitemap.xml",
-    host: "https://khanhnkq.quizken.com",
+    sitemap: "https://khanhnkq.cv/sitemap.xml",
+    host: "https://khanhnkq.cv",
   };
 }
